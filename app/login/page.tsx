@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
-type Stage = "credentials" | "totp" | "recovery";
+type Stage = "credentials" | "emailVerification" | "totp" | "recovery";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,7 +17,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [trustDevice, setTrustDevice] = useState(false);
-  const [canResendVerification, setCanResendVerification] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,7 +40,6 @@ export default function LoginPage() {
     event.preventDefault();
     setError("");
     setNotice("");
-    setCanResendVerification(false);
     setBusy(true);
     try {
       if (mode === "signUp") {
@@ -54,9 +52,10 @@ export default function LoginPage() {
         if (result.error) {
           setError(result.error.message || "Could not create your account.");
         } else {
-          setCanResendVerification(true);
+          setCode("");
+          setStage("emailVerification");
           setNotice(
-            "Check your inbox for the verification link. If you don't see it, check your spam folder or click the button below to resend."
+            "We sent a 6-digit verification code to your email. Enter it below to verify your account."
           );
         }
       } else {
@@ -69,12 +68,13 @@ export default function LoginPage() {
           const unverified =
             result.error.code === "EMAIL_NOT_VERIFIED" ||
             message.toLowerCase().includes("verified");
-          setCanResendVerification(unverified);
-          setError(
-            unverified
-              ? "Please verify your email before signing in. A fresh verification link has been triggered."
-              : message
-          );
+          if (unverified) {
+            setCode("");
+            setStage("emailVerification");
+            setNotice("We sent a 6-digit verification code to your email. Enter it below to continue.");
+          } else {
+            setError(message);
+          }
         } else if ("twoFactorRedirect" in result.data && result.data.twoFactorRedirect) {
           setCode("");
           setStage("totp");
@@ -98,19 +98,42 @@ export default function LoginPage() {
     setNotice("");
     setBusy(true);
     try {
-      const result = await authClient.sendVerificationEmail({
+      const result = await authClient.emailOtp.sendVerificationOtp({
         email: email.trim(),
-        callbackURL: `${window.location.origin}/login?verified=1`,
+        type: "email-verification",
       });
       if (result.error) {
-        setError(result.error.message || "Could not resend verification email.");
+        setError(result.error.message || "Could not resend verification code.");
       } else {
-        setNotice(
-          "Verification link sent. Check your inbox."
-        );
+        setNotice("A new verification code was sent. Check your inbox.");
       }
     } catch {
       setError("Could not reach the email service. Try again shortly.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verifyEmailCode(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      const result = await authClient.emailOtp.verifyEmail({
+        email: email.trim(),
+        otp: code.replace(/\s/g, ""),
+      });
+      if (result.error) {
+        setError(result.error.message || "That code was not accepted. Request a new one and try again.");
+      } else {
+        setStage("credentials");
+        setMode("signIn");
+        setPassword("");
+        setCode("");
+        setNotice("Email verified. Sign in with the password you just created.");
+      }
+    } catch {
+      setError("Could not verify the code. Try again shortly.");
     } finally {
       setBusy(false);
     }
@@ -190,7 +213,9 @@ export default function LoginPage() {
                 ? mode === "signUp"
                   ? "CREATE YOUR ACCOUNT"
                   : "WELCOME BACK"
-                : "SECOND STEP"}
+                : stage === "emailVerification"
+                  ? "VERIFY YOUR EMAIL"
+                  : "SECOND STEP"}
             </div>
             {stage === "credentials" ? (
               <>
@@ -211,8 +236,8 @@ export default function LoginPage() {
                 </h1>
                 <p className="login-subtitle">
                   {mode === "signUp"
-                    ? "Create your ACME account. We’ll verify your email before sign-in."
-                    : "First time here? Create an account below. After signup, verify the email before signing in."}
+                    ? "Create your ACME account. We’ll send a one-time code to verify your email."
+                    : "First time here? Create an account below, then verify your email with a one-time code."}
                 </p>
                 <form onSubmit={submitCredentials}>
                   {mode === "signUp" && (
@@ -260,16 +285,6 @@ export default function LoginPage() {
                       {notice}
                     </p>
                   )}
-                  {canResendVerification && (
-                    <button
-                      type="button"
-                      className="outline-button resend-button"
-                      onClick={resendVerification}
-                      disabled={busy}
-                    >
-                      Resend verification email
-                    </button>
-                  )}
                   <button
                     className="button button-dark button-submit"
                     type="submit"
@@ -294,10 +309,73 @@ export default function LoginPage() {
                       setMode(mode === "signUp" ? "signIn" : "signUp");
                       setError("");
                       setNotice("");
-                      setCanResendVerification(false);
                     }}
                   >
                     {mode === "signUp" ? "Sign in" : "Create an account"}
+                  </button>
+                </div>
+              </>
+            ) : stage === "emailVerification" ? (
+              <>
+                <h1>
+                  Verify your
+                  <br />
+                  email address.
+                </h1>
+                <p className="login-subtitle">
+                  Enter the 6-digit code we sent to <strong>{email}</strong>. The code expires in 10 minutes.
+                </p>
+                <form onSubmit={verifyEmailCode}>
+                  <label htmlFor="email-otp-code">Email verification code</label>
+                  <input
+                    id="email-otp-code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+                    required
+                  />
+                  {error && (
+                    <p className="form-error" role="alert">
+                      {error}
+                    </p>
+                  )}
+                  {notice && (
+                    <p className="form-notice" role="status">
+                      {notice}
+                    </p>
+                  )}
+                  <button
+                    className="button button-dark button-submit"
+                    type="submit"
+                    disabled={busy}
+                  >
+                    {busy ? "Checking…" : "Verify email"}
+                    <span>↗</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="outline-button resend-button"
+                    onClick={resendVerification}
+                    disabled={busy}
+                  >
+                    Resend verification code
+                  </button>
+                </form>
+                <div className="login-bottom">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStage("credentials");
+                      setMode("signIn");
+                      setCode("");
+                      setError("");
+                      setNotice("");
+                    }}
+                  >
+                    Back to sign in
                   </button>
                 </div>
               </>

@@ -1,5 +1,5 @@
 ﻿import { betterAuth } from "better-auth";
-import { twoFactor } from "better-auth/plugins";
+import { emailOTP, twoFactor } from "better-auth/plugins";
 import { hash, verify, type Options } from "@node-rs/argon2";
 import nodemailer from "nodemailer";
 import { db } from "@/lib/db";
@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 const production = process.env.NODE_ENV === "production";
 const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 const appUrl = process.env.BETTER_AUTH_URL || "http://localhost:3000";
+const appOrigin = new URL(appUrl).origin;
 const databaseUrl =
   process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
 const isLocalOrigin =
@@ -135,11 +136,33 @@ async function sendAuthEmail(to: string, subject: string, url: string, ctaLabel:
   throw new Error("Email delivery is not configured.");
 }
 
+async function sendAuthOtp(to: string, subject: string, otp: string) {
+  const mailer = getMailer();
+  const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER;
+  if (!mailer || !fromAddress) {
+    throw new Error("Email delivery is not configured.");
+  }
+  try {
+    await mailer.sendMail({
+      from: fromAddress,
+      to,
+      subject,
+      text: `Your ACME Finance verification code is ${otp}. It expires in 10 minutes. If you did not request this, you can ignore this email.`,
+      html: `<div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #e9ebe5;border-radius:10px;background:#fbfcf8;color:#1d211c;"><p style="font-size:12px;letter-spacing:1.4px;font-weight:700;color:#718d12;margin:0 0 12px;">ACME FINANCE</p><h2 style="margin:0 0 12px;font-size:20px;">${escapeHtml(subject)}</h2><p style="font-size:14px;line-height:1.6;color:#555c4c;margin:0 0 12px;">Enter this one-time code to verify your email address:</p><p style="font-size:30px;letter-spacing:8px;font-weight:700;margin:0 0 16px;">${escapeHtml(otp)}</p><p style="font-size:11px;color:#858a80;margin:0;">The code expires in 10 minutes. If you did not request this, you can ignore this email.</p></div>`,
+    });
+  } catch (error) {
+    console.error("[auth email error] OTP delivery failed:", error);
+    throw error;
+  } finally {
+    mailer.close();
+  }
+}
+
 export const auth = betterAuth({
   appName: "ACME Finance",
   baseURL: production ? appUrl : developmentBaseUrl,
   secret: secret || "local-development-only-secret-change-before-deploying",
-  ...(production ? { trustedOrigins: [appUrl] } : {}),
+  ...(production ? { trustedOrigins: [appOrigin] } : {}),
   database: db,
   emailAndPassword: {
     enabled: true,
@@ -162,6 +185,24 @@ export const auth = betterAuth({
     },
   },
   rateLimit: { enabled: true },
-  plugins: [twoFactor({ issuer: "ACME Finance" })],
+  plugins: [
+    emailOTP({
+      overrideDefaultEmailVerification: true,
+      sendVerificationOnSignUp: true,
+      expiresIn: 600,
+      async sendVerificationOTP({ email, otp, type }) {
+        const subject =
+          type === "email-verification"
+            ? "Verify your ACME Finance email"
+            : type === "sign-in"
+              ? "Your ACME Finance sign-in code"
+              : type === "forget-password"
+                ? "Your ACME Finance password reset code"
+                : "Your ACME Finance verification code";
+        await sendAuthOtp(email, subject, otp);
+      },
+    }),
+    twoFactor({ issuer: "ACME Finance" }),
+  ],
 });
 
