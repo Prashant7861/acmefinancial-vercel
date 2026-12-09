@@ -1,0 +1,38 @@
+{
+  "name": "acme-finance-portal",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "tsc --noEmit",
+    "db:migrate": "tsx scripts/migrate-auth.ts",
+    "db:import-sqlite": "tsx scripts/import-sqlite.ts",
+    "auth:migrate": "tsx scripts/migrate-auth.ts"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "latest",
+    "better-auth": "^1.7.30",
+    "imapflow": "^2.12.2",
+    "mailparser": "^3.15.2",
+    "next": "latest",
+    "nodemailer": "latest",
+    "pg": "^8.23.1",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-qr-code": "latest"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "latest",
+    "@types/mailparser": "^3.9.0",
+    "@types/node": "latest",
+    "@types/nodemailer": "latest",
+    "@types/pg": "^8.23.1",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "better-sqlite3": "^13.2.0",
+    "tsx": "latest",
+    "typescript": "latest"
+  }
+}

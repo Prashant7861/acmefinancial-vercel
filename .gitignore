@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+*.log
+.env*
+.env.local
+!.env.example
+data/*.db
+data/*.db-shm
+data/*.db-wal
