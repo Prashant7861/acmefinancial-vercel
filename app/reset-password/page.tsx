@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -86,7 +86,7 @@ export default function ResetPasswordPage() {
         <p>
           {token
             ? "Use a unique password with at least 12 characters."
-            : "Weâ€™ll send a one-time reset link if an account matches that email."}
+            : "We’ll send a one-time reset link if an account matches that email."}
         </p>
         {!done && (
           <form onSubmit={token ? resetPassword : requestReset}>
@@ -130,8 +130,8 @@ export default function ResetPasswordPage() {
               </>
             )}
             <button className="button button-dark button-submit" disabled={busy}>
-              {busy ? "Please waitâ€¦" : token ? "Update password" : "Send reset link"}
-              <span>â†—</span>
+              {busy ? "Please wait…" : token ? "Update password" : "Send reset link"}
+              <span>↗</span>
             </button>
           </form>
         )}
@@ -146,11 +146,11 @@ export default function ResetPasswordPage() {
           </p>
         )}
         <Link className="reset-back" href="/login">
-          â† Back to sign in
+          ← Back to sign in
         </Link>
       </div>
       <div className="login-legal">
-        Â© 2026 ACME Finance <span>Password links expire and can only be used once.</span>
+        © 2026 ACME Finance <span>Password links expire and can only be used once.</span>
       </div>
     </main>
   );

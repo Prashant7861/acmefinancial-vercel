@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -180,7 +180,7 @@ export default function LoginPage() {
               <span>DEC</span>
             </div>
           </div>
-          <div className="login-art-footer">âœ³ &nbsp; FINANCES, FINALLY IN FOCUS</div>
+          <div className="login-art-footer">✳ &nbsp; FINANCES, FINALLY IN FOCUS</div>
         </div>
         <div className="login-form-side">
           <div className="login-form-wrap">
@@ -211,7 +211,7 @@ export default function LoginPage() {
                 </h1>
                 <p className="login-subtitle">
                   {mode === "signUp"
-                    ? "Create your ACME account. Weâ€™ll verify your email before sign-in."
+                    ? "Create your ACME account. We’ll verify your email before sign-in."
                     : "First time here? Create an account below. After signup, verify the email before signing in."}
                 </p>
                 <form onSubmit={submitCredentials}>
@@ -275,8 +275,8 @@ export default function LoginPage() {
                     type="submit"
                     disabled={busy}
                   >
-                    {busy ? "Please waitâ€¦" : mode === "signUp" ? "Create account" : "Sign in"}
-                    <span>â†—</span>
+                    {busy ? "Please wait…" : mode === "signUp" ? "Create account" : "Sign in"}
+                    <span>↗</span>
                   </button>
                 </form>
                 {mode === "signIn" && (
@@ -356,8 +356,8 @@ export default function LoginPage() {
                     type="submit"
                     disabled={busy}
                   >
-                    {busy ? "Checkingâ€¦" : "Verify and continue"}
-                    <span>â†—</span>
+                    {busy ? "Checking…" : "Verify and continue"}
+                    <span>↗</span>
                   </button>
                 </form>
                 <div className="login-bottom">
@@ -388,7 +388,7 @@ export default function LoginPage() {
         </div>
       </div>
       <div className="login-legal">
-        Â© 2026 ACME Finance <span>Secure sign-in with authenticator verification.</span>
+        © 2026 ACME Finance <span>Secure sign-in with authenticator verification.</span>
       </div>
     </main>
   );

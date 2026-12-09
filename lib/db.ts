@@ -1,4 +1,4 @@
-﻿import { Pool, type PoolClient, type QueryResultRow } from "pg";
+import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
 const connectionString =
   process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.NEON_DATABASE_URL;
@@ -429,7 +429,7 @@ export async function seedSandboxInboxForAccount(ownerId: string, accountId: num
   const existing = await query<{ count: number }>("SELECT COUNT(*)::int AS count FROM mail_messages WHERE owner_id=$1 AND account_id=$2", [ownerId, accountId]);
   if (Number(existing.rows[0].count) > 0) return;
   const samples = [
-    { fromName: "Olivia Rhye", fromEmail: "olivia@rhye.co", subject: "Re: Invoice INV-0038 â€” Payment confirmation", bodyText: "Hi there,\n\nWe just processed payment for INV-0038 ($2,400.00 for Brand identity). Thanks for the great work!\n\nBest,\nOlivia", hoursAgo: 2, isRead: false },
+    { fromName: "Olivia Rhye", fromEmail: "olivia@rhye.co", subject: "Re: Invoice INV-0038 — Payment confirmation", bodyText: "Hi there,\n\nWe just processed payment for INV-0038 ($2,400.00 for Brand identity). Thanks for the great work!\n\nBest,\nOlivia", hoursAgo: 2, isRead: false },
     { fromName: "Phoenix Baker", fromEmail: "phoenix@studio.co", subject: "Question about Website design timeline & INV-0037", bodyText: "Hello,\n\nCould you share an updated milestone schedule before we settle INV-0037 ($1,800.00)? Looking forward to launching next week.\n\nPhoenix", hoursAgo: 18, isRead: false },
     { fromName: "Demi Wilkinson", fromEmail: "demi@demi.design", subject: "Requesting updated copy of INV-0035", bodyText: "Hi,\n\nOur accounting team needs a fresh copy of INV-0035 ($3,200.00) sent to this address so we can clear the overdue balance this week.\n\nThanks,\nDemi", hoursAgo: 40, isRead: true },
   ];

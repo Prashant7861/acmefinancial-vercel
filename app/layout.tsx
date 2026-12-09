@@ -1,8 +1,8 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ACME â€” Finance, made clearer",
+  title: "ACME — Finance, made clearer",
   description: "A simpler way to manage invoices, customers, and cash flow.",
 };
 

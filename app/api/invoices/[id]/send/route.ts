@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import {
   getDefaultMailAccountWithSecret,
   getInvoice,
@@ -46,7 +46,7 @@ export async function POST(
     currency: "USD",
   }).format(invoice.amount);
 
-  const subject = `Invoice ${invoice.id} (${formattedAmount}) â€” ${invoice.service}`;
+  const subject = `Invoice ${invoice.id} (${formattedAmount}) — ${invoice.service}`;
   const text = [
     `Hello ${invoice.client},`,
     "",
@@ -66,7 +66,7 @@ export async function POST(
     .join("\n");
 
   const html = `<div style="font-family:sans-serif;max-width:540px;margin:0 auto;padding:24px;border:1px solid #e9ebe5;border-radius:10px;background:#fbfcf8;color:#1d211c;">
-    <p style="font-size:11px;letter-spacing:1.4px;font-weight:700;color:#718d12;margin:0 0 8px;">ACME FINANCE Â· INVOICE</p>
+    <p style="font-size:11px;letter-spacing:1.4px;font-weight:700;color:#718d12;margin:0 0 8px;">ACME FINANCE · INVOICE</p>
     <h2 style="margin:0 0 14px;font-size:20px;">Invoice ${escapeHtml(invoice.id)}</h2>
     <p style="font-size:14px;color:#555c4c;line-height:1.6;">Hello ${escapeHtml(invoice.client)}, here are your invoice details:</p>
     <table style="width:100%;border-collapse:collapse;margin:16px 0;background:#fff;border:1px solid #e9ebe5;border-radius:8px;">

@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { encryptSecret } from "@/lib/crypto";
 import {
   createMailAccount,
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
       smtpPort > 65535
     ) {
       return NextResponse.json(
-        { error: "Enter valid IMAP and SMTP port numbers (1â€“65535)." },
+        { error: "Enter valid IMAP and SMTP port numbers (1–65535)." },
         { status: 400 }
       );
     }
